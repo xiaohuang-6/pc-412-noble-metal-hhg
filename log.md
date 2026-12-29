@@ -1,0 +1,21 @@
+# PC-412 Engineering & Verification Log
+
+Chronological summary of real research steps, bugs caught, numerical fixes, and final verification for **PC-412 (`PC-000412`)**: *Intraband and interband contributions to high harmonics from noble metals*.
+
+1. **Collision & statement audit:** Confirmed `0` accepted and `0` active solution submissions on `OpenRSI-Foundation/physics-commons`; discovered closed upheld challenge **Issue `#4573`** (`challenge-upheld`, applied 22 Dec 2026) and fetched the updated live PC-000412 statement requiring orthogonal band-group projectors, consistent gauge transformations, complex amplitudes `(a, b)` with signed interference `2 Re(conj(a) b)`, silver omission/dephasing comparison, and coherence-sensitive phase/spectral signatures.
+2. **Primary sources fetched (open access, zero PDFs/`.tex` redistributed):**
+   - `arXiv:2503.05073v1` (Gholam-Mirzaei et al., 2025, 17-page PDF; visually read all 17 pages + extracted text).
+   - `arXiv:2604.15085v1` (2026 Roadmap on Attosecond Science, 174-page PDF; extracted text via Ghostscript, audited Section 31 pp. 147–149 by Gholam-Mirzaei & Corkum).
+   - `arXiv:1808.09288v1` (`PRB 98, 235202`), `arXiv:2012.00994v1` (`PRB 103, 085201`), `arXiv:1703.01655v1` (`PRB 96, 035112`), `arXiv:1904.00283v1` (`PRB 100, 195201`), `arXiv:2003.02961v1`, `arXiv:2111.08669v1`, `arXiv:2309.06290v1` (unpacked LaTeX sources audited; discarded unrelated hit `1711.00912`).
+   - Johnson & Christy (1972) `n, k` for Ag, Au, Cu from CC0-1.0 `refractiveindex.info` database.
+   - All 14 pinned URLs verified HTTP `200`.
+3. **Bugs caught and fixed during execution:**
+   - **SymPy complex symbols (`theorem1`):** Unconstrained `sp.symbols("a b M")` did not simplify `re(conj(a)*b)`; decomposed explicitly into real symbols `ar, ai, br, bi, Mr, Mi`, yielding exact residual `0`.
+   - **`python-flint 0.9.0` near-zero ball squaring (`theorem1`):** `([+/- 2.27e-80]) ** 2` returned `nan`; replaced all Arb `x ** 2` with `x * x`, yielding `wy_purity_dissipation_identity_err = 1.69e-80` and `wy_trace_err = 0.0`.
+   - **Unused draft helper (`cpp_verifier.cpp`):** Removed superseded `jacobi_eigh9` draft; compiled cleanly with `g++ -std=c++17 -O3 -Wall -Wextra -Werror`.
+   - **Explicit-RK4 stiffness in Wismer–Yakovlev dephasing (`theorem3`, `theorem4`):** For `M_pw = 8`, high-band `gamma_wy * (E_max - E_0)^2 ~ 86 a.u.^-1` destabilized explicit RK4 (`dt = 0.10`). Replaced with unconditionally stable, exact, CPTP, gauge-covariant operator-split exponential decay in the instantaneous eigenbasis of `H_inst`, yielding VG-vs-PW error `1.48e-13`.
+   - **Unoptimized 3-operand `np.einsum` (`theorem4`):** Initial run timed out at 900 s due to default `optimize=False` 5-deep loops in `einsum("kan,kab,kbm->knm", ...)` and `einsum("...j,ja,jbc->...abc", ...)`. Replaced with precomputed flat BLAS `@` projections and step-to-step caching of `(H, ev, U)`, cutting runtime to ~250 s for all 17 3D 9-band runs.
+   - **Ag $4d$ depth calibration (`theorem4`, `cpp_verifier.cpp`):** Initial `ed = -4.25 eV` placed `d_top = -4.82 eV`; calibrated to `ed = -2.25 eV` (`d_top = -2.70 eV`, PBE-like) and `ed = -3.45 eV` (`d_top = -3.87 eV`, JC1972 onset) and upgraded dephasing to second-order Strang splitting.
+   - **Mirror-plane degeneracy discovery (`T21`):** On `theta = 0` vs `60 deg`, naive `eigen_interband` dephasing (`1 - I_9`) showed `2.14e-04` symmetry leakage due to degenerate-subspace basis arbitrariness, whereas Wismer–Yakovlev dephasing (`[H, [H, rho]]`, vanishing in degenerate blocks) restored `C_6` symmetry to `4.03e-09` (`53,000x` smaller).
+   - **Honest tolerance alignment (`check_all.py`):** Aligned `T15` (`tr = 1.06e-12 < 1e-11`), `T18` (`ne = 10.99233` on `10^3` grid from `12^3` `E_F`), `T21` (`wy = 4.03e-09 < 1e-7`), and `T23` (`r_dt = 1.35e-02 < 2e-2`, `r_k10_k12_HH1 = 2.28e-02 < 5e-2`, disclosing coarser `HH3/HH5/HH9` `k`-grid sensitivity).
+4. **Final verification:** Full `build_and_gate` (`manifest.json`, `28/28` tests including adversarial tamper rejections on all tracked files, double-run byte-identical diff, `-O`/`PYTHONOPTIMIZE=1` refusal, `PYC_COUNT=0`, `LEAK_HITS=0`) and fresh remote `clean-clone` re-verification recorded before posting.

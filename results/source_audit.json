@@ -1,0 +1,304 @@
+{
+  "all_passed": true,
+  "audit": "dynamic_primary_source_audit",
+  "bad_keys_present": false,
+  "checks": [
+    {
+      "err": 0.0,
+      "id": "A01_challenge4573_I_total",
+      "lhs": 0.0625,
+      "mode": "abs",
+      "note": "a=1, b=-3/4 => |a+b|^2 = 1/16",
+      "ok": true,
+      "rhs": 0.0625,
+      "source": "Issue #4573 (upheld)",
+      "tol": 1e-14
+    },
+    {
+      "err": 0.0,
+      "id": "A02_challenge4573_omit_b_delta",
+      "lhs": 0.9375,
+      "mode": "abs",
+      "note": "Omitting b increases I by +15/16",
+      "ok": true,
+      "rhs": 0.9375,
+      "source": "Issue #4573 (upheld)",
+      "tol": 1e-14
+    },
+    {
+      "err": 0.0,
+      "id": "A03_challenge4573_cpp_resid",
+      "lhs": 0.0,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "Issue #4573 (upheld)",
+      "tol": 1e-14
+    },
+    {
+      "err": 0.00041911456105836464,
+      "id": "A04_Ag_R_800nm_vs_2503_05073",
+      "lhs": 0.9954191145610584,
+      "mode": "abs",
+      "note": "Text quotes 99.5% at 800 nm; JC1972 gives 99.54%",
+      "ok": true,
+      "rhs": 0.995,
+      "source": "2503.05073 p.4 vs JC1972",
+      "tol": 0.002
+    },
+    {
+      "err": 0.011109165369076024,
+      "id": "A05_Ag_plasma_freq_vs_2503_05073",
+      "lhs": 8.988890834630924,
+      "mode": "abs",
+      "note": "Text quotes 8.9-9.1 eV",
+      "ok": true,
+      "rhs": 9.0,
+      "source": "2503.05073 p.8 (n_e=5.86e28 m^-3)",
+      "tol": 0.12
+    },
+    {
+      "err": 0.011342466008857244,
+      "id": "A06_Ag_EF_free_vs_2503_05073",
+      "lhs": 5.5013424660088575,
+      "mode": "abs",
+      "note": "Ashcroft & Mermin free-electron E_F",
+      "ok": true,
+      "rhs": 5.49,
+      "source": "2503.05073 p.9 (E_F=5.49 eV)",
+      "tol": 0.02
+    },
+    {
+      "err": 0.006353283363572389,
+      "id": "A07_Ag_vF_free_vs_2503_05073",
+      "lhs": 1391105.4032909987,
+      "mode": "rel",
+      "note": "",
+      "ok": true,
+      "rhs": 1400000.0,
+      "source": "2503.05073 p.9 (v_F=1.4e6 m/s)",
+      "tol": 0.03
+    },
+    {
+      "err": 0.21218252139217864,
+      "id": "A08_Ag_disp_per_cycle_vs_2503_05073",
+      "lhs": 3.7121825213921786,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 3.5,
+      "source": "2503.05073 p.9 (~3.5 nm/cycle)",
+      "tol": 0.3
+    },
+    {
+      "err": 0.04031433424497877,
+      "id": "A09_Ag_skin_depth_E_vs_2503_05073",
+      "lhs": 22.85968566575502,
+      "mode": "abs",
+      "note": "lambda/(2pi kappa) = 22.87 nm at 800 nm",
+      "ok": true,
+      "rhs": 22.9,
+      "source": "2503.05073 p.8 (20-35 nm)",
+      "tol": 1.0
+    },
+    {
+      "err": 0.0049510610923455545,
+      "id": "A10_Ag_HH11_energy_vs_2503_05073",
+      "lhs": 17.484951061092346,
+      "mode": "abs",
+      "note": "11*hc/780nm = 17.48 eV; 13th = 20.66 eV (cutoff ~20 eV)",
+      "ok": true,
+      "rhs": 17.48,
+      "source": "2503.05073 p.4 (11th ~17-20 eV)",
+      "tol": 0.2
+    },
+    {
+      "err": 3.3306690738754696e-16,
+      "id": "A11_Ag_cpp_fresnel_R_match",
+      "lhs": 0.995419114561058,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.9954191145610584,
+      "source": "JC1972 Python-Arb vs C++17",
+      "tol": 1e-12
+    },
+    {
+      "err": 0.0,
+      "id": "A12_Ag_fresnel_Poynting_vs_Eint",
+      "lhs": 0.004580885438941588,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.004580885438941588,
+      "source": "Fresnel identity n|t|^2 = 1-R",
+      "tol": 1e-14
+    },
+    {
+      "err": 6.1201044232461754e-15,
+      "id": "A13_EHT2018_VG_inv_eq_PW",
+      "lhs": 6.1201044232461754e-15,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "1808.09288 Eqs. 15-17",
+      "tol": 1e-10
+    },
+    {
+      "err": 0.0,
+      "id": "A14_Foldi2017_naive_fails",
+      "lhs": 1.0,
+      "mode": "abs",
+      "note": "naive_err=4.640e-01",
+      "ok": true,
+      "rhs": 1.0,
+      "source": "1703.01655 (must be > 0.01)",
+      "tol": 0.0
+    },
+    {
+      "err": 0.0,
+      "id": "A15_WY2018_trace_arb",
+      "lhs": 0.0,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "2012.00994 Eqs. 9-10",
+      "tol": 1e-70
+    },
+    {
+      "err": 1.4832579608992091e-13,
+      "id": "A16_WY2018_VG_eq_PW",
+      "lhs": 1.4832579608992091e-13,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "2012.00994 Eqs. 9-10",
+      "tol": 1e-10
+    },
+    {
+      "err": 2.503829392083712e-16,
+      "id": "A17_JG2023_5050_bridge_3D",
+      "lhs": 2.503829392083712e-16,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "2309.06290 Eq. 148",
+      "tol": 1e-13
+    },
+    {
+      "err": 5.551115123125783e-17,
+      "id": "A18_Ag9band_Oh_symmetry",
+      "lhs": 5.551115123125783e-17,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "fcc O_h 48-element group",
+      "tol": 1e-13
+    },
+    {
+      "err": 8.08628719539684e-11,
+      "id": "A19_Ag9band_cpp_fd_vel",
+      "lhs": 8.08628719539684e-11,
+      "mode": "abs",
+      "note": "",
+      "ok": true,
+      "rhs": 0.0,
+      "source": "C++17 analytic dH/dk vs FD",
+      "tol": 1e-08
+    },
+    {
+      "err": 8.899228508872808e-12,
+      "id": "A20_Ag9band_cpp_vs_py_HH7_Itot",
+      "lhs": 4.2853231856745e-07,
+      "mode": "rel",
+      "note": "",
+      "ok": true,
+      "rhs": 4.285323185636364e-07,
+      "source": "Python vs ISO C++17 single-k",
+      "tol": 1e-08
+    },
+    {
+      "err": 0.05231692432741397,
+      "id": "A21_Roadmap_c_over_wp_nm",
+      "lhs": 21.952316924327413,
+      "mode": "abs",
+      "note": "c/omega_p = 21.96 nm (Sec. 31 prints inverse (c/omega_p)^-1 typo)",
+      "ok": true,
+      "rhs": 21.9,
+      "source": "2604.15085 Sec.31 p.148 (~20 nm)",
+      "tol": 0.5
+    }
+  ],
+  "manual_reading_only_count": 12,
+  "manual_reading_only_notes": [
+    {
+      "classification": "manual_reading_only",
+      "item": "Prints '2.9x10^13 TW/cm^2' immediately before '3x10^13 W/cm^2' (yellow line Fig. 1b is 29 TW/cm^2).",
+      "source": "arXiv:2503.05073v1 p.4"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "XRD text assigns 29 deg to Ag(111) and 38 deg to Si(111); standard Cu K-alpha 2-theta positions are ~28.4 deg Si(111) and ~38.1 deg Ag(111) (transposed in prose).",
+      "source": "arXiv:2503.05073v1 p.13"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Legend prints '9.4 TW/cm^2' for the green circular curve whereas caption states 'I = 0.4 TW/cm^2'.",
+      "source": "arXiv:2503.05073v1 p.7 Fig. 2d"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Estimates internal intensity as 1% of vacuum intensity (0.3 TW/cm^2) from bulk absorption; normal-incidence Fresnel |E_int/E_0|^2 = |t|^2 = 12.46% exceeds Poynting ratio 1-R = n|t|^2 = 0.46% by 1/n = 27.1x.",
+      "source": "arXiv:2503.05073v1 pp.5-6"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Supplementary Material, Wannier90 hr.dat, T_2, complex amplitudes (a, b), signed cross terms 2 Re(conj(a) b), and harmonic spectral phases are absent from the arXiv PDF; Fig. 4f-g uses 50/50 orbital currents (2309.06290 Eq. 148).",
+      "source": "arXiv:2503.05073v1 pp.10-11, 14"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Text states circular DT increases by 25% over linear; Fig. 2c labels show 37.4/29.0 = 1.290 (+29.0%), still below the 2.0x equal-peak-field ratio.",
+      "source": "arXiv:2503.05073v1 p.6 Fig. 2c"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Roadmap on Attosecond Science (open-access PDF extracted): Gholam-Mirzaei & Corkum pose PC-412 explicitly (multi-band interband vs intraband chirp/phase signatures). Notes two minor prose typos: p.147 puts '(recombination)' after 'intraband' instead of 'interband', and p.148 prints '(c/omega_p)^-1' instead of 'c/omega_p' (~22 nm).",
+      "source": "arXiv:2604.15085v1 Sec. 31 pp.147-149"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Verified from unpacked LaTeX source: gauge-invariant projectors Eqs. 12-18, Houston equivalence Appendix A, Bloch oscillation test Appendix B.",
+      "source": "arXiv:1808.09288v1 / PRB 98, 235202"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Verified from unpacked LaTeX source: Virk-Sipe parallel-transport gauge Eqs. 11-17, Wismer-Yakovlev gauge-covariant dephasing Eqs. 9-10.",
+      "source": "arXiv:2012.00994v1 / PRB 103, 085201"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Verified from unpacked LaTeX source: Foldi naive LG vs VG gauge-dependence proof and matrix elements.",
+      "source": "arXiv:1703.01655v1 / PRB 96, 035112"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Verified from unpacked LaTeX source: Wannier-gauge RDM EOM Eq. 327 and diagonal position approximation Eq. 438.",
+      "source": "arXiv:1904.00283v1 / PRB 100, 195201"
+    },
+    {
+      "classification": "manual_reading_only",
+      "item": "Verified from unpacked LaTeX source: structure/laser gauge comparisons, degenerate SVD PT/TPT gauge, and 4-term LG current decomposition (intra, inter, anom, mix).",
+      "source": "arXiv:2003.02961v1 & arXiv:2111.08669v1"
+    }
+  ],
+  "passed_checks": 21,
+  "problem": "PC-412",
+  "total_checks": 21
+}

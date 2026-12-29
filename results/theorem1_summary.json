@@ -1,0 +1,79 @@
+{
+  "interference_bounds_arb": {
+    "destructive_omission_threshold_cos_phi": "-r/2 (for r = |b|/|a| in (0, 2])",
+    "invisible_channel_I_b": 0.5625,
+    "invisible_channel_I_tot_err": 0.0,
+    "invisible_channel_cos_phi": -0.375,
+    "invisible_channel_paradox_r": 0.75,
+    "invisible_channel_phase_deg": 112.02431283704216,
+    "invisible_channel_signed_cross": -0.5625
+  },
+  "precision_dps": 80,
+  "problem": "PC-412",
+  "symbolic_and_challenge": {
+    "block_rotation_invariance_residual": "0",
+    "challenge_4573_degeneracy": {
+      "basis_0_naive_diag_offdiag": [
+        0,
+        1
+      ],
+      "basis_hadamard_naive_diag_offdiag": [
+        1,
+        0
+      ],
+      "composite_projector_both_bases": [
+        1,
+        1
+      ]
+    },
+    "challenge_4573_interference": {
+      "I_a": 1.0,
+      "I_b": 0.5625,
+      "I_incoh_sum": 1.5625,
+      "I_signed_cross": -1.5,
+      "I_total": 0.0625,
+      "a": 1.0,
+      "arb_frac_int_over_total": {
+        "mid": -24.0,
+        "rad": 6.355766910910014e-79,
+        "str_20": "[-24.000000000000000000 +/- 3e-23]"
+      },
+      "arb_map_invariance_err": 1.349401336733507e-79,
+      "b": -0.75,
+      "delta_I_omit_b": 0.9375
+    },
+    "gauge_covariance_residual": "0",
+    "intra_block_coherence_identity_residual": "0",
+    "jg_5050_cross_coherence_weight": "1/2",
+    "jg_5050_d_residual": "0",
+    "jg_5050_sp_residual": "0",
+    "naive_foldi_diff_witness_beta_pi4": "1/2"
+  },
+  "theorem": "theorem1_projectors_gauge",
+  "wismer_yakovlev_dephasing_arb": {
+    "wy_exact_ratio_err_arb": 4.2168791772922093e-81,
+    "wy_expected_ratio": "25/9",
+    "wy_frob2_comm_H_rho": {
+      "mid": 10.849382716049382,
+      "rad": 2.3960698450416312e-79,
+      "str_20": "[10.849382716049382716 +/- 4.94e-20]"
+    },
+    "wy_purity_dissipation_identity_err_arb": 1.6867516709168837e-80,
+    "wy_rate_01_eV2": {
+      "mid": 15.21,
+      "rad": 1.991946570105015e-79,
+      "str_20": "[15.210000000000000000 +/- 3e-23]"
+    },
+    "wy_rate_02_eV2": {
+      "mid": 42.25,
+      "rad": 4.7987803812036723e-79,
+      "str_20": "[42.250000000000000000 +/- 3e-23]"
+    },
+    "wy_rate_ratio_02_over_01": {
+      "mid": 2.7777777777777777,
+      "rad": 7.214668197291963e-80,
+      "str_20": "[2.7777777777777777778 +/- 2.23e-20]"
+    },
+    "wy_trace_err_arb": 0.0
+  }
+}

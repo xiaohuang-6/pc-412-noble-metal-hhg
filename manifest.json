@@ -1,0 +1,27 @@
+{
+  "file_count": 20,
+  "files": {
+    ".gitignore": "c3e02831362497b3804cc60c5697a7b82ca5bb5a79666f76c094d6e54d603876",
+    "LICENSE": "7208648a34bedd4d0d7828bb40041e0e85673291dc40e9ff7f53830ad7ef534d",
+    "README.md": "a3d4e06706846f9cad04450ada524d9d434bea91dddc0cd8f14c8cf99ed54589",
+    "log.md": "bb6d1aabb6e9a5f2b7840c5d82244a640c2b8f5bc690f25b660da07923facf07",
+    "proof.md": "5511649109c7bcfd187e0117bc7f96e571aafd201e54061c5c4e6085c444cbda",
+    "results/cpp_summary.json": "a0dee3816ba0b485043c46b160fb08e546e02ed12cde53245fff0187589cd1b9",
+    "results/source_audit.json": "5233d3378b0403eb8e5a61b3d7231c052aef508f620c2fdf4bdd17767b97fc9d",
+    "results/theorem1_summary.json": "2cf6b7986ce7721bb202cdf4942d306a926c6e6ae5d0b2a75a996547b87030c2",
+    "results/theorem2_summary.json": "ac14ff1af6ed3b8cf52be2707ade4f8ff91bee4633baea347cefc126bb799be1",
+    "results/theorem3_summary.json": "8fbffad7c55ad3c4cee92c85b771af6dad47b515c0c59f28e5d92b66f7d945ed",
+    "results/theorem4_summary.json": "8d153abfe88022d375442f3c49b34d8a95d4bd988d8c30f8ee9ed453d2687163",
+    "scripts/audit_sources.py": "17f7fae50b6331760ef1f7cd8bbc829f5e162e81a3b4d003a734aca232bab48a",
+    "scripts/check_all.py": "c4522341fd05cbb5f21225357ae2866cb55da5cfacd1724c83338779ca069072",
+    "scripts/cpp_verifier.cpp": "12b8b1421879a14b1988c9a53fef734bc213e8876524cec859e3da18d53919c0",
+    "scripts/theorem1_projectors_gauge.py": "fcd8300507af86efc00d7add7f4f4b0124fc9333eac859c88d3061dbf46248af",
+    "scripts/theorem2_noble_metal_optics.py": "a8b9ff7caaa1f74544bcf0c810c96ee3a0eacdc27b7f077f4ce9c17a92733474",
+    "scripts/theorem3_silver_1d_gauge_benchmark.py": "2938d527384fb63cbe6d862a02bf30fd9f0e475586dea41ba95b8d55cee2e4d7",
+    "scripts/theorem4_silver_fcc_9band_sbe.py": "1c14181f110e365854f02a5765a3f94c7c422f16906efc5c0b8c408f67ed2dcc",
+    "trace/events.jsonl": "2f35ba5fe7cad48296ddc6e252089d18f6fc65643a023ae89ff1ecbaded034d4",
+    "verify.sh": "93f9a15ab325bd67edfe0fc180ea45f1e024360cb29c8788e9391c3f62cd7fbd"
+  },
+  "problem": "PC-412",
+  "schema": "pc-manifest/1"
+}

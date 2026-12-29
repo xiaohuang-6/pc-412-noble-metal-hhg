@@ -1,0 +1,14 @@
+Dual License for OpenRSI-Foundation/physics-commons PC-412 submission:
+
+- Code (scripts/, verify.sh): Apache License, Version 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0)
+- Prose, analysis, structured results, and trajectory metadata
+  (README.md, proof.md, log.md, results/*.json, manifest.json, trace/events.jsonl):
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  (https://creativecommons.org/licenses/by/4.0/)
+
+Copyright (c) 2026 Xiao Huang.
+No third-party PDFs, LaTeX sources, or restricted datasets are redistributed.
+Optical constants of Ag, Au, and Cu cited in results/ originate from
+P. B. Johnson and R. W. Christy, Phys. Rev. B 6, 4370 (1972) via the
+CC0-1.0 public-domain refractiveindex.info database.
