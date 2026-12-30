@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Master verification suite for PC-412:
   - Runs Theorems 1-4, ISO C++17 verifier, and dynamic source audit (unless --verify-only)
-  - Runs 28 mathematical, symbolic, gauge-invariance, optical, 3D fcc Ag SBE,
-    cross-language C++17, dynamic source-audit, and adversarial manifest-tamper tests
+  - Runs 29 mathematical, symbolic, gauge-invariance, optical, 3D fcc Ag SBE,
+    degeneracy-splitting & k-mesh convergence regression, cross-language C++17,
+    dynamic source-audit, and adversarial manifest-tamper tests
     (rejecting byte flips on every tracked file, rogue file, missing file, bad schema).
   - Builds or verifies SHA-256 manifest (pc-manifest/1).
 """
 from __future__ import annotations
 
 if not __debug__ or __import__("sys").flags.optimize != 0:
-    raise RuntimeError("Refusing optimized Python (-O / PYTHONOPTIMIZE); assertions required.")
+    __import__("sys").stderr.write("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE); assertions required.\n")
+    raise SystemExit(2)
 
 import argparse
 import hashlib
@@ -164,7 +166,7 @@ def run_all_tests(t1: dict, t2: dict, t3: dict, t4: dict, cpp: dict, audit: dict
                    f"pbe={t4['oh_symmetry_max_err_pbe']:.2e} exp={t4['oh_symmetry_max_err_exp']:.2e}"))
     bs4 = t4["band_structure_pbe"]
     bse = t4["band_structure_exp"]
-    check("T18", "3D Ag band structure: 11 e-/cell (k10 finite-grid <0.015), d-top PBE in [-3.5,-2.0] eV, exp in [-4.5,-3.3] eV",
+    check("T18", "3D Ag band structure: 11 e-/cell (k16 finite-grid <0.015), d-top PBE in [-3.5,-2.0] eV, exp in [-4.5,-3.3] eV",
           lambda: (abs(t4["baseline_coherent"]["init_elec_per_cell"] - 11.0) < 0.015
                    and -3.5 <= bs4["d_band_top_eV"] <= -2.0
                    and -4.5 <= bse["d_band_top_eV"] <= -3.3,
@@ -173,68 +175,79 @@ def run_all_tests(t1: dict, t2: dict, t3: dict, t4: dict, cpp: dict, audit: dict
     check("T19", "3D Ag SBE trace conservation (<1e-10), projector residual (<1e-12), JG5050 bridge (<1e-12)",
           lambda: (bc["max_trace_drift"] < 1e-10 and bc["max_proj_resid"] < 1e-12 and bc["max_jg_bridge_err"] < 1e-12,
                    f"tr={bc['max_trace_drift']:.2e} pr={bc['max_proj_resid']:.2e} jg={bc['max_jg_bridge_err']:.2e}"))
-    # Check exact |a+b|^2 = |a|^2 + |b|^2 + 2 Re(conj(a) b) across ALL 7 harmonic orders in baseline & T2=2fs
+    # Check exact |a+b|^2 = |a|^2 + |b|^2 + 2 Re(conj(a) b) across ALL 7 orders for BOTH O_sp_d and A1p_6_3
     def check_interf_all(run: dict) -> float:
         merr = 0.0
         for h in run["harmonics"].values():
-            a1 = h["A1_composite"]
-            scale = max(1e-30, a1["I_a"] + a1["I_b"], a1["I_total"])
-            merr = max(merr, abs(a1["I_total"] - (a1["I_a"] + a1["I_b"] + a1["I_cross"])) / scale)
+            for pkey in ("O_sp_d", "A1p_6_3"):
+                a1 = h[pkey]
+                scale = max(1e-30, a1["I_a"] + a1["I_b"], a1["I_total"])
+                merr = max(merr, abs(a1["I_total"] - (a1["I_a"] + a1["I_b"] + a1["I_cross"])) / scale)
         return merr
-    check("T20", "Complex interference identity exact (<1e-12) across HH1..HH13 (coherent & T2=2fs)",
-          lambda: (max(check_interf_all(bc), check_interf_all(t4["dephasing_sweep_eigen_interband"]["T2_2.0fs"])) < 1e-12,
-                   f"max_rel={max(check_interf_all(bc), check_interf_all(t4['dephasing_sweep_eigen_interband']['T2_2.0fs'])):.2e}"))
-    # Check 6-fold orientation invariance theta=0 == theta=60 on symmetric shifted MP grid:
-    # Wismer-Yakovlev vanishes identically in degenerate subspaces (exact C6 symmetry!),
-    # while naive eigen_interband dephasing shows small mirror-plane degeneracy basis leakage.
-    t0_2 = t4["dephasing_sweep_eigen_interband"]["T2_2.0fs"]
-    t60_2 = t4["orientation_theta60_2fs"]
-    t0_wy = t4["dephasing_wismer_yakovlev_2fs"]
-    t60_wy = t4["orientation_theta60_wy_2fs"]
-    r_0_60_wy = max(_rrel(t0_wy["harmonics"][f"HH{q}"]["I_total_par"], t60_wy["harmonics"][f"HH{q}"]["I_total_par"])
+    k24 = t4["mesh_convergence_wy_2fs"]["k24"]
+    k20 = t4["mesh_convergence_wy_2fs"]["k20"]
+    k16 = t4["mesh_convergence_wy_2fs"]["k16"]
+    k12 = t4["mesh_convergence_wy_2fs"]["k12"]
+    check("T20", "Complex interference identity exact (<1e-12) across HH1..HH13 (O_sp_d & A1p_6_3; coh, 16^3, 24^3)",
+          lambda: (max(check_interf_all(bc), check_interf_all(k16), check_interf_all(k24)) < 1e-12,
+                   f"max_rel={max(check_interf_all(bc), check_interf_all(k16), check_interf_all(k24)):.2e}"))
+    # 6-fold orientation invariance theta=0 vs 60 deg on 12^3 MP grid: WY exact vs naive eigen_T2 leakage
+    t0_e12 = t4["orientation_theta0_eig_2fs_k12"]
+    t60_e12 = t4["orientation_theta60_eig_2fs_k12"]
+    t0_w12 = k12
+    t60_w12 = t4["orientation_theta60_wy_2fs_k12"]
+    r_0_60_wy = max(_rrel(t0_w12["harmonics"][f"HH{q}"]["I_total_par"], t60_w12["harmonics"][f"HH{q}"]["I_total_par"])
                     for q in (1, 3, 5, 7, 9))
-    r_0_60_eig = max(_rrel(t0_2["harmonics"][f"HH{q}"]["I_total_par"], t60_2["harmonics"][f"HH{q}"]["I_total_par"])
+    r_0_60_eig = max(_rrel(t0_e12["harmonics"][f"HH{q}"]["I_total_par"], t60_e12["harmonics"][f"HH{q}"]["I_total_par"])
                      for q in (1, 3, 5, 7, 9))
-    check("T21", "Ag(111) 6-fold symmetry (0 vs 60 deg): WY exact (<1e-7 rel HH1..HH9); eigen_T2 degeneracy leakage reported",
+    check("T21", "Ag(111) 6-fold symmetry (12^3, 0 vs 60 deg): WY exact (<1e-7); eigen_T2 degeneracy leakage reported",
           lambda: (r_0_60_wy < 1e-7 and r_0_60_eig > 1e-5, f"wy={r_0_60_wy:.2e} eig={r_0_60_eig:.2e}"))
-    # Check circular polarization suppresses HH9 relative to HH7 (C6 rule; 5 fs envelope gives tiny residual)
-    circ = t4["circular_2fs"]
+    circ = t4["circular_wy_2fs_k12"]
     supp9 = circ["harmonics"]["HH9"]["I_total_par"] / max(circ["harmonics"]["HH7"]["I_total_par"], 1e-300)
-    check("T22", "Ag(111) circular driver suppresses HH9 relative to HH7 (ratio < 0.05)",
+    check("T22", "Ag(111) circular driver (12^3 WY) suppresses HH9 relative to HH7 (ratio < 0.05)",
           lambda: (supp9 < 0.05, f"HH9/HH7_circ={supp9:.3e}"))
-    # Check k-grid / dt convergence (10^3 vs 12^3 at HH3, HH5)
-    k12 = t4["conv_k12_2fs"]
-    dt075 = t4["conv_k8_dt075_2fs"]
-    k8 = t4["conv_k8_2fs"]
-    r_dt = max(_rrel(k8["harmonics"][f"HH{q}"]["I_total_par"], dt075["harmonics"][f"HH{q}"]["I_total_par"])
-               for q in (1, 3, 5, 7))
-    r_k_hh1 = _rrel(t0_2["harmonics"]["HH1"]["I_total_par"], k12["harmonics"]["HH1"]["I_total_par"])
-    r_k_hh3 = _rrel(t0_2["harmonics"]["HH3"]["I_total_par"], k12["harmonics"]["HH3"]["I_total_par"])
-    check("T23", "Strang dt=1.5 vs 0.75 (<2e-2 rel HH1..HH7) & k10 vs k12 HH1 (<5e-2; coarser high-q disclosed)",
-          lambda: (r_dt < 2e-2 and r_k_hh1 < 5e-2,
-                   f"r_dt={r_dt:.3e} r_k10_k12_HH1={r_k_hh1:.3e} r_k10_k12_HH3={r_k_hh3:.3e}"))
-    # Check dephasing strongly modifies high-order vs low-order harmonic yield (signature of coherence)
-    t_05 = t4["dephasing_sweep_eigen_interband"]["T2_0.5fs"]
+    # Strang dt convergence (12^3 WY), E_F & HH1 convergence (20^3 vs 24^3), and HONEST non-convergence flag regression!
+    dt075 = t4["conv_k12_dt075_wy_2fs"]
+    r_dt = max(_rrel(k12["harmonics"][f"HH{q}"]["I_total_par"], dt075["harmonics"][f"HH{q}"]["I_total_par"])
+               for q in (1, 3, 5, 7, 9, 11))
+    r_k_hh1 = _rrel(k20["harmonics"]["HH1"]["I_total_par"], k24["harmonics"]["HH1"]["I_total_par"])
+    ca = t4["convergence_audit"]
+    dom_hh1_O = abs(k20["harmonics"]["HH1"]["O_sp_d"]["delta_I_omit_between_ratio"]
+                    - k24["harmonics"]["HH1"]["O_sp_d"]["delta_I_omit_between_ratio"])
+    dom_hh1_A = abs(k20["harmonics"]["HH1"]["A1p_6_3"]["delta_I_omit_between_ratio"]
+                    - k24["harmonics"]["HH1"]["A1p_6_3"]["delta_I_omit_between_ratio"])
+    unconv_flagged = (
+        ca["per_order"]["HH1"]["converged_quantitative_claim"] is True
+        and all(ca["per_order"][f"HH{q}"]["converged_quantitative_claim"] is False for q in (5, 7, 9, 11))
+    )
+    check("T23", "Strang dt (<2e-2 HH1..HH11), E_F & HH1 k20-k24 conv (<2e-2), and HH5..HH11 flagged unconverged",
+          lambda: (r_dt < 2e-2 and ca["E_F_delta_20_vs_24_eV"] < 1e-2 and r_k_hh1 < 2e-2
+                   and dom_hh1_O < 0.01 and dom_hh1_A < 0.01 and unconv_flagged,
+                   f"r_dt={r_dt:.2e} dEF={ca['E_F_delta_20_vs_24_eV']:.2e} r_HH1={r_k_hh1:.2e} unconv_ok={unconv_flagged}"))
+    # Dephasing sensitivity & explicit non-monotonicity check on 16^3 WY (inf -> 0.5 fs)
+    t_05 = t4["dephasing_sweep_wy_k16"]["T2_0.5fs"]
     ratio_HH1 = t_05["harmonics"]["HH1"]["I_total_par"] / max(bc["harmonics"]["HH1"]["I_total_par"], 1e-300)
-    ratio_HH7 = t_05["harmonics"]["HH7"]["I_total_par"] / max(bc["harmonics"]["HH7"]["I_total_par"], 1e-300)
-    check("T24", "Interband dephasing sensitivity distinct at HH7 vs HH1 (T2=0.5fs vs inf)",
-          lambda: (abs(math.log10(max(ratio_HH7, 1e-30) / max(ratio_HH1, 1e-30))) > 0.1,
-                   f"HH1_ratio={ratio_HH1:.3f} HH7_ratio={ratio_HH7:.3e}"))
-    # Cross-language ISO C++17 vs Python 3D 9-band single-k RK4 SBE
+    ratio_HH3 = t_05["harmonics"]["HH3"]["I_total_par"] / max(bc["harmonics"]["HH3"]["I_total_par"], 1e-300)
+    check("T24", "16^3 WY dephasing (inf->0.5fs): HH1 stable, HH3 drops, phase drift non-monotonicity verified",
+          lambda: (0.85 < ratio_HH1 < 1.25 and ratio_HH3 < 0.5
+                   and ca["phase_drift_monotonic_HH1_to_HH11"] is False,
+                   f"HH1_rat={ratio_HH1:.3f} HH3_rat={ratio_HH3:.3f} mono={ca['phase_drift_monotonic_HH1_to_HH11']}"))
+    # Cross-language ISO C++17 vs Python 3D 9-band single-k RK4 SBE (A1p_6_3 & O_sp_d)
     ck_py = t4["cpp_ref_single_k"]["harmonics"]
     ck_cp = cpp["single_k_ref"]["harmonics"]
-    max_cpp_rel = max(_rrel(ck_cp[f"HH{q}"]["I_total"], ck_py[f"HH{q}"]["A1_composite"]["I_total"])
+    max_cpp_rel = max(_rrel(ck_cp[f"HH{q}"]["I_total"], ck_py[f"HH{q}"]["A1p_6_3"]["I_total"])
                       for q in (1, 3, 5, 7))
     check("T25", "ISO C++17 Jacobi+RK4 9-band Ag matches Python (<1e-7 rel HH1..HH7; jacobi<1e-12; fd_v<1e-8)",
           lambda: (max_cpp_rel < 1e-7 and cpp["jacobi_recon_err"] < 1e-12 and cpp["fd_velocity_err"] < 1e-8,
                    f"max_rel={max_cpp_rel:.2e} jac={cpp['jacobi_recon_err']:.2e} fd={cpp['fd_velocity_err']:.2e}"))
-    # Check C++17 intra-group composite match (HH1..HH7 I_a, I_b, I_cross)
     max_cpp_ab = max(
-        max(_rrel(ck_cp[f"HH{q}"]["I_a"], ck_py[f"HH{q}"]["A1_composite"]["I_a"]),
-            _rrel(ck_cp[f"HH{q}"]["I_b"], ck_py[f"HH{q}"]["A1_composite"]["I_b"]))
+        max(_rrel(ck_cp[f"HH{q}"]["I_a"], ck_py[f"HH{q}"]["A1p_6_3"]["I_a"]),
+            _rrel(ck_cp[f"HH{q}"]["I_b"], ck_py[f"HH{q}"]["A1p_6_3"]["I_b"]),
+            _rrel(ck_cp[f"HH{q}"]["O_sp_d"]["I_a"], ck_py[f"HH{q}"]["O_sp_d"]["I_a"]),
+            _rrel(ck_cp[f"HH{q}"]["O_sp_d"]["I_b"], ck_py[f"HH{q}"]["O_sp_d"]["I_b"]))
         for q in (1, 3, 5, 7)
     )
-    check("T26", "ISO C++17 composite projector amplitudes (I_a, I_b) match Python (<1e-7 rel HH1..HH7)",
+    check("T26", "ISO C++17 A1p_6_3 and O_sp_d (I_a, I_b) match Python (<1e-7 rel HH1..HH7)",
           lambda: (max_cpp_ab < 1e-7 and cpp["single_k_ref"]["max_jg_bridge_err"] < 1e-12,
                    f"max_ab_rel={max_cpp_ab:.2e} jg={cpp['single_k_ref']['max_jg_bridge_err']:.2e}"))
     # Dynamic primary-source audit check
@@ -242,10 +255,24 @@ def run_all_tests(t1: dict, t2: dict, t3: dict, t4: dict, cpp: dict, audit: dict
           lambda: (audit["all_passed"] is True and audit["passed_checks"] == audit["total_checks"]
                    and audit["bad_keys_present"] is False and audit["total_checks"] >= 18,
                    f"{audit['passed_checks']}/{audit['total_checks']} manual={audit['manual_reading_only_count']}"))
+    # T28: Degeneracy-splitting regression test (PBE & EXP)
+    dp, de = t4["degeneracy_audit_pbe"], t4["degeneracy_audit_exp"]
+    all_traj_gap67 = min(r["min_gap_67_traj_eV"] for r in t4["mesh_convergence_wy_2fs"].values())
+    all_mesh_gap67 = min(dp["shifted_mp_min_gaps_eV"][k][5] for k in dp["shifted_mp_min_gaps_eV"])
+    check("T28", "Degeneracy audit: old A1 splits (5,6) rejected; O_sp_d exact O_h-inv; A1p_6_3 safe on HS/G-L/meshes (X-W/L-W disclosed)",
+          lambda: (dp["old_A1_1to5_6_7to9_splits_deg56"] is True and de["old_A1_1to5_6_7to9_splits_deg56"] is True
+                   and dp["A1p_6_3_safe_at_hs_and_GL"] is True and de["A1p_6_3_safe_at_hs_and_GL"] is True
+                   and dp["refined_gap_67_crossings"]["X-W"]["min_gap_eV"] < 1e-5
+                   and dp["global_fixed_index_no_go_lt_1meV_all_8_pairs"] is True
+                   and all_mesh_gap67 > 0.4 and all_traj_gap67 > 0.005
+                   and t4["orbital_projector_oh_comm_err_pbe"] < 1e-14
+                   and t4["orbital_projector_oh_comm_err_exp"] < 1e-14,
+                   f"gl56={dp['G_L_exact_deg_56_frac']:.2f} hs67={dp['A1p_6_3_min_gap_hs_eV']:.3f} "
+                   f"mesh67={all_mesh_gap67:.3f} traj67={all_traj_gap67:.4f} XW={dp['refined_gap_67_crossings']['X-W']['min_gap_eV']:.2e}"))
 
-    # T28: Adversarial manifest tamper suite (every tracked file byte-flip + rogue + missing + bad schema)
+    # T29: Adversarial manifest tamper suite (every tracked file byte-flip + rogue + missing + bad schema)
     if skip_manifest:
-        check("T28", "Manifest tamper suite skipped (--no-manifest)", lambda: (True, "skipped"))
+        check("T29", "Manifest tamper suite skipped (--no-manifest)", lambda: (True, "skipped"))
     else:
         def tamper_suite() -> tuple[bool, str]:
             ok_orig, msg = verify_manifest(REPO, MANIFEST_PATH)
@@ -337,7 +364,7 @@ def run_all_tests(t1: dict, t2: dict, t3: dict, t4: dict, cpp: dict, audit: dict
                     rejected += 1
             return (rejected == total_cases and total_cases >= 26, f"rejected={rejected}/{total_cases}")
 
-        check("T28", "Adversarial manifest tamper rejections (all byte-flips + rogue + missing + schema)", tamper_suite)
+        check("T29", "Adversarial manifest tamper rejections (all byte-flips + rogue + missing + schema)", tamper_suite)
 
     return tests
 

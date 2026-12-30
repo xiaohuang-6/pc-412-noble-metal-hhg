@@ -13,7 +13,8 @@ import pathlib
 import sys
 
 if not __debug__ or sys.flags.optimize != 0:
-    raise SystemExit("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE).")
+    sys.stderr.write("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE).\n")
+    raise SystemExit(2)
 
 import flint
 import numpy as np

@@ -20,7 +20,8 @@ import math
 import pathlib
 
 if not __debug__ or __import__("sys").flags.optimize != 0:
-    raise SystemExit("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE).")
+    __import__("sys").stderr.write("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE).\n")
+    raise SystemExit(2)
 
 import numpy as np
 

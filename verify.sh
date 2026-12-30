@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [[ -n "${PYTHONOPTIMIZE:-}" && "${PYTHONOPTIMIZE}" != "0" ]]; then
   echo "ERROR: Refusing PYTHONOPTIMIZE=${PYTHONOPTIMIZE}; assertions must stay active." >&2
-  exit 1
+  exit 2
 fi
 
 export PYTHONDONTWRITEBYTECODE=1
@@ -24,7 +24,7 @@ python3 -B scripts/theorem4_silver_fcc_9band_sbe.py
 "${TMPBIN}" results/cpp_summary.json
 python3 -B scripts/audit_sources.py
 
-echo "[3/4] Running 28/28 verification & adversarial manifest-tamper tests..."
+echo "[3/4] Running 29/29 verification & adversarial manifest-tamper tests..."
 python3 -B scripts/check_all.py --verify-only
 
 echo "[4/4] Checking hygiene (PYC_COUNT=0)..."

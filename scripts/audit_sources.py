@@ -12,7 +12,8 @@ import math
 import pathlib
 
 if not __debug__ or __import__("sys").flags.optimize != 0:
-    raise SystemExit("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE).")
+    __import__("sys").stderr.write("ERROR: Refusing optimized Python (-O / PYTHONOPTIMIZE).\n")
+    raise SystemExit(2)
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = REPO / "results"
@@ -101,7 +102,7 @@ def main() -> None:
                cpp["fd_velocity_err"], 0.0, 1e-8, "abs")
     _add_check(checks, "A20_Ag9band_cpp_vs_py_HH7_Itot", "Python vs ISO C++17 single-k",
                cpp["single_k_ref"]["harmonics"]["HH7"]["I_total"],
-               t4["cpp_ref_single_k"]["harmonics"]["HH7"]["A1_composite"]["I_total"],
+               t4["cpp_ref_single_k"]["harmonics"]["HH7"]["A1p_6_3"]["I_total"],
                1e-8, "rel")
 
     # 7. 2026 Roadmap on Attosecond Science (arXiv:2604.15085v1, Sec. 31, pp. 147-149)

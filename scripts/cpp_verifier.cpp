@@ -6,7 +6,7 @@
 //   3. Exact 9-band fcc Ag Slater-Koster Hamiltonian, analytic velocity dH/dk,
 //      48-element O_h symmetry, Hermiticity, and Jacobi eigendecomposition
 //   4. Full RK4 SBE time evolution on the reference k-point K_ref = (0.21, -0.17, 0.09) a.u.^-1
-//      with composite band-group projectors [0..4], [5], [6..8], Wannier orbital partition,
+//      with degeneracy-safe partitions A1p_6_3 ([0..5] vs [6..8]) and O_sp_d ([0..3] vs [4..8]),
 //      Jimenez-Galan (2023) 50/50 bridge, and common-map (i*w) complex harmonic decomposition.
 
 #include <algorithm>
@@ -403,7 +403,8 @@ int main(int argc, char** argv) {
     double init_tr = 0.0;
     for (int i = 0; i < 9; ++i) init_tr += 2.0 * rho[i][i].real();
 
-    std::vector<double> t_arr(n_steps + 1), j_tot(n_steps + 1), j_w1(n_steps + 1), j_b1(n_steps + 1);
+    std::vector<double> t_arr(n_steps + 1), j_tot(n_steps + 1), j_w_a1p(n_steps + 1), j_b_a1p(n_steps + 1);
+    std::vector<double> j_w_orb(n_steps + 1), j_b_orb(n_steps + 1);
     double max_tr_drift = 0.0;
     double max_jg_err = 0.0;
 
@@ -425,18 +426,18 @@ int main(int argc, char** argv) {
         Mat9 rhoH = mat_mul(mat_mul(Ud, rho), U);
         Mat9 vH = mat_mul(mat_mul(Ud, vt), U);
 
+        // A1p_6_3 composite band-group projectors: [0..5] (merging exact Gamma/G-L (5,6) doublet) vs [6..8]
         cd rvw(0.0, 0.0);
-        for (int a = 0; a < 5; ++a)
-            for (int b = 0; b < 5; ++b)
+        for (int a = 0; a < 6; ++a)
+            for (int b = 0; b < 6; ++b)
                 rvw += rhoH[a][b] * vH[b][a];
-        rvw += rhoH[5][5] * vH[5][5];
         for (int a = 6; a < 9; ++a)
             for (int b = 6; b < 9; ++b)
                 rvw += rhoH[a][b] * vH[b][a];
-        j_w1[step] = -2.0 * rvw.real();
-        j_b1[step] = jt - j_w1[step];
+        j_w_a1p[step] = -2.0 * rvw.real();
+        j_b_a1p[step] = jt - j_w_a1p[step];
 
-        // Check Jimenez-Galan 50/50 bridge identically
+        // Check Jimenez-Galan 50/50 bridge and O_sp_d ([0..3] vs [4..8]) identically
         double j_sp = 0.0, j_dd = 0.0, jg_sp = 0.0, jg_d = 0.0;
         for (int a = 0; a < 4; ++a)
             for (int b = 0; b < 4; ++b)
@@ -445,6 +446,8 @@ int main(int argc, char** argv) {
             for (int b = 4; b < 9; ++b)
                 j_dd += -2.0 * (rho[a][b] * vt[b][a]).real();
         double j_dsp = jt - j_sp - j_dd;
+        j_w_orb[step] = j_sp + j_dd;
+        j_b_orb[step] = j_dsp;
         for (int a = 0; a < 4; ++a)
             for (int b = 0; b < 9; ++b)
                 jg_sp += -2.0 * (vt[a][b] * rho[b][a]).real();
@@ -539,14 +542,20 @@ int main(int argc, char** argv) {
         int q = orders[oi];
         double wq = q * omega0;
         cd mw(0.0, wq);
-        cd a = mw * ft(j_w1, wq);
-        cd b = mw * ft(j_b1, wq);
+        cd a = mw * ft(j_w_a1p, wq);
+        cd b = mw * ft(j_b_a1p, wq);
         double Ia = std::norm(a), Ib = std::norm(b), It = std::norm(a + b);
         double Ic = 2.0 * (std::conj(a) * b).real();
+        cd ao = mw * ft(j_w_orb, wq);
+        cd bo = mw * ft(j_b_orb, wq);
+        double Iao = std::norm(ao), Ibo = std::norm(bo), Ito = std::norm(ao + bo);
+        double Ico = 2.0 * (std::conj(ao) * bo).real();
         out << "      \"HH" << q << "\": {\"I_a\": " << Ia << ", \"I_b\": " << Ib
             << ", \"I_cross\": " << Ic << ", \"I_total\": " << It
             << ", \"a_re_im\": [" << a.real() << ", " << a.imag() << "]"
-            << ", \"b_re_im\": [" << b.real() << ", " << b.imag() << "]}"
+            << ", \"b_re_im\": [" << b.real() << ", " << b.imag() << "]"
+            << ", \"O_sp_d\": {\"I_a\": " << Iao << ", \"I_b\": " << Ibo
+            << ", \"I_cross\": " << Ico << ", \"I_total\": " << Ito << "}}"
             << (oi + 1 < orders.size() ? ",\n" : "\n");
     }
     out << "    }\n  }\n}\n";
